@@ -1,0 +1,21 @@
+{% import '_macros.html' as m with context %}<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Lịch Khám{% endblock %}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% macro flashes() %}{% for kind, text in get_flashed_messages(with_categories=true) %}<div class="alert {{ kind }}" role="status">{{ text }}</div>{% endfor %}{% endmacro %}
+{% block body %}
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="{{ url_for('home') }}"><span>{{ m.icon('calendar') }}</span>Lịch Khám</a>
+  <nav>{% if me %}<a class="btn primary" href="{{ url_for('meetings') }}">Trang quản lý</a>
+  {% else %}<a href="{{ url_for('login') }}">Bác sĩ đăng nhập</a><a class="btn primary" href="{{ url_for('register') }}">Đăng ký bác sĩ</a>{% endif %}</nav>
+</div></header>
+<main class="wrap">{{ flashes() }}{% block main %}{% endblock %}</main>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body></html>

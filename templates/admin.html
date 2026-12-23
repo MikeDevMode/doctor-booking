@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="admin">
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('home') }}"><span>{{ m.icon('calendar') }}</span>Lịch Khám</a>
+  <nav>
+  {% for endpoint, label, ic in [('meetings','Lịch hẹn','calendar'),('services','Dịch vụ khám','link'),('availability','Lịch làm việc','clock'),('profile','Hồ sơ','user')] %}
+  <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint or (endpoint == 'services' and request.endpoint == 'edit_service') %} class="on" aria-current="page"{% endif %}>{{ m.icon(ic) }}{{ label }}</a>
+  {% endfor %}
+  </nav>
+  <div class="who">{{ m.avatar(me.name) }}<div><b>{{ me.name }}</b>
+    <form method="post" action="{{ url_for('logout') }}">{{ m.csrf_field() }}<button class="link">Đăng xuất</button></form></div></div>
+</aside>
+<main class="content">
+  <div class="page-head"><h1>{% block heading %}{% endblock %}</h1>{% block actions %}{% endblock %}</div>
+  {{ flashes() }}{% block main %}{% endblock %}
+</main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='admin.js') }}"></script>{% endblock %}

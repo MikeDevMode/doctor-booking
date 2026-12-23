@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Có lỗi{% endblock %}
+{% block main %}<div class="sheet confirm center"><h1>{{ code }}</h1><p>{{ message }}</p><a class="btn primary" href="{{ url_for('home') }}">Về trang chủ</a></div>{% endblock %}

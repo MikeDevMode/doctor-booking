@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Đặt lịch với {{ doctor.name }}{% endblock %}
+{% block main %}
+<div class="sheet landing">
+  <div class="center">{{ m.avatar(doctor.name, 'big') }}<h1>{{ doctor.name }}</h1>
+  <p class="muted">{{ doctor.specialty }}{% if doctor.clinic %} · {{ doctor.clinic }}{% endif %}</p>
+  {% if doctor.bio %}<p>{{ doctor.bio }}</p>{% endif %}<p class="muted">Chọn dịch vụ để xem các giờ còn trống.</p></div>
+  <div class="service-list">
+  {% for s in services %}<a href="{{ url_for('book', slug=doctor.slug, service_id=s.id) }}">
+    <i class="dot" style="background:{{ s.color }}"></i><div><h2>{{ s.name }}</h2>
+    <div class="meta">{{ m.icon('clock') }}{{ s.duration }} phút{% if s.location %} · {{ s.location }}{% endif %}</div>
+    {% if s.description %}<p>{{ s.description }}</p>{% endif %}</div>{{ m.icon('right') }}</a>
+  {% else %}<div class="empty">Bác sĩ hiện chưa nhận đặt lịch.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'admin.html' %}
+{% block title %}Dịch vụ khám{% endblock %}{% block heading %}Dịch vụ khám{% endblock %}
+{% block actions %}<a class="btn primary" href="{{ url_for('edit_service') }}">{{ m.icon('plus') }}Thêm dịch vụ</a>{% endblock %}
+{% block main %}
+<div class="share">{{ m.avatar(me.name) }}<div><b>{{ me.name }}</b><a href="{{ url_for('doctor_page', slug=me.slug) }}">{{ url_for('doctor_page', slug=me.slug, _external=True) }}</a></div>
+<button class="btn outline" data-copy="{{ url_for('doctor_page', slug=me.slug, _external=True) }}">Sao chép link</button></div>
+<div class="cards">{% for s in services %}
+<div class="card event{{ '' if s.active else ' inactive' }}" style="--stripe:{{ s.color }}">
+<h2>{{ s.name }}</h2><p class="muted">{{ s.duration }} phút{% if s.location %} · {{ s.location }}{% endif %}{% if not s.active %} · Đang tắt{% endif %}</p>
+<div class="row"><a href="{{ url_for('edit_service', service_id=s.id) }}">Sửa</a>
+<form method="post" action="{{ url_for('service_action', service_id=s.id, action='toggle') }}">{{ m.csrf_field() }}<button class="link">{{ 'Tắt' if s.active else 'Bật' }}</button></form>
+<form method="post" action="{{ url_for('service_action', service_id=s.id, action='delete') }}" data-confirm="Xóa dịch vụ {{ s.name }}?">{{ m.csrf_field() }}<button class="link red">Xóa</button></form></div>
+{% if s.active %}<button class="btn outline" data-copy="{{ url_for('book', slug=me.slug, service_id=s.id, _external=True) }}">{{ m.icon('link') }}<span>Sao chép link</span></button>{% endif %}
+</div>{% else %}<div class="empty">Chưa có dịch vụ nào. Thêm một dịch vụ để bệnh nhân có thể đặt lịch.</div>{% endfor %}</div>
+{% endblock %}

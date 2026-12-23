@@ -1,0 +1,23 @@
+{% extends 'admin.html' %}
+{% block title %}Lịch hẹn{% endblock %}{% block heading %}Lịch hẹn{% endblock %}
+{% block main %}
+<div class="panel flush">
+<nav class="tabs">{% for key, label in [('sap-toi','Sắp tới'),('da-qua','Đã qua'),('da-huy','Đã hủy')] %}
+<a href="{{ url_for('meetings', tab=key) }}"{% if tab == key %} class="on" aria-current="page"{% endif %}>{{ label }} ({{ counts[key] }})</a>{% endfor %}</nav>
+{% for day, items in days.items() %}
+<h2 class="day-head">{{ day|vndate }}</h2>
+{% for b in items %}
+<details class="meeting"><summary><i class="dot" style="background:{{ b.color }}"></i><span class="when">{{ b.start[11:] }} – {{ b.end[11:] }}</span>
+<span class="what"><b>{{ b.patient_name }}</b><small>{{ b.service_name }}</small></span><span class="more">Chi tiết</span></summary>
+<div class="meeting-body"><dl>
+<dt>Điện thoại</dt><dd><a href="tel:{{ b.patient_phone }}">{{ b.patient_phone }}</a></dd>
+<dt>Email</dt><dd><a href="mailto:{{ b.patient_email }}">{{ b.patient_email }}</a></dd>
+<dt>Địa điểm</dt><dd>{{ b.location or '—' }}</dd><dt>Lý do khám</dt><dd class="pre">{{ b.reason or '—' }}</dd>
+{% if b.status == 'cancelled' %}<dt>Người hủy</dt><dd>{{ 'Bạn' if b.cancelled_by == 'doctor' else 'Bệnh nhân' }}{% if b.cancel_reason %}: {{ b.cancel_reason }}{% endif %}</dd>{% endif %}</dl>
+{% if b.status == 'confirmed' and b.start > now %}<form method="post" class="row" action="{{ url_for('doctor_cancel', booking_id=b.id) }}" data-confirm="Hủy lịch hẹn của {{ b.patient_name }}?">{{ m.csrf_field() }}
+<input name="reason" maxlength="500" placeholder="Lý do hủy (bệnh nhân sẽ thấy)" aria-label="Lý do hủy"><button class="btn danger">Hủy lịch hẹn</button></form>{% endif %}
+</div></details>
+{% endfor %}
+{% else %}<div class="empty">{{ m.icon('calendar') }}<p>Chưa có lịch hẹn nào ở mục này.</p></div>{% endfor %}
+</div>
+{% endblock %}

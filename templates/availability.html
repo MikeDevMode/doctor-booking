@@ -1,0 +1,31 @@
+{% extends 'admin.html' %}
+{% block title %}Lịch làm việc{% endblock %}{% block heading %}Lịch làm việc{% endblock %}
+{% block main %}
+<template id="interval-tpl">{{ m.interval('START', 'END') }}</template>
+<div class="split">
+<section class="panel"><h2>Giờ hằng tuần</h2><p class="muted">Bệnh nhân chỉ đặt được trong các khung giờ này. Lịch đã đặt không bị ảnh hưởng khi bạn đổi giờ.</p>
+{{ m.error_box(errors) }}
+<form method="post" id="weekly">{{ m.csrf_field() }}
+{% for i in range(7) %}<div class="day-row" data-start="start_{{ i }}" data-end="end_{{ i }}">
+<b class="bubble" title="{{ WEEKDAYS[i] }}">{{ ['T2','T3','T4','T5','T6','T7','CN'][i] }}</b>
+<div class="intervals">{% for s, e in hours[i] %}{{ m.interval('start_%d' % i, 'end_%d' % i, s, e) }}{% endfor %}<span class="muted off">Không làm việc</span></div>
+<div class="day-tools"><button type="button" class="icon-btn" data-add aria-label="Thêm khoảng giờ cho {{ WEEKDAYS[i] }}">{{ m.icon('plus') }}</button>
+<button type="button" class="icon-btn" data-copy-day title="Áp dụng cho T2–T6" aria-label="Áp dụng giờ {{ WEEKDAYS[i] }} cho thứ Hai đến thứ Sáu">{{ m.icon('copy') }}</button></div></div>{% endfor %}
+<button class="btn primary">Lưu giờ hằng tuần</button><span class="muted dirty" hidden>Có thay đổi chưa lưu</span></form></section>
+
+<div class="stack">
+<section class="panel"><h2>Ngày ngoại lệ</h2><p class="muted">Nghỉ phép hoặc làm giờ khác trong một ngày cụ thể.</p>
+{% for day, items in special.items() %}<div class="override"><div><b>{{ day|vndate }}</b><small>{% if items[0].start %}{% for o in items %}{{ o.start }} – {{ o.end }}{{ ', ' if not loop.last }}{% endfor %}{% else %}Nghỉ cả ngày{% endif %}</small></div>
+<form method="post" action="{{ url_for('delete_override', day=day) }}">{{ m.csrf_field() }}<button class="icon-btn" aria-label="Bỏ lịch riêng {{ day|vndate }}">{{ m.icon('x') }}</button></form></div>{% endfor %}
+<form method="post" class="form" id="override" action="{{ url_for('add_override') }}">{{ m.csrf_field() }}
+<label>Ngày<input type="date" name="date" required min="{{ today }}"></label>
+<div class="row"><label class="radio"><input type="radio" name="kind" value="off" checked> Nghỉ cả ngày</label><label class="radio"><input type="radio" name="kind" value="custom"> Giờ riêng</label></div>
+<div class="day-row" data-start="start" data-end="end" hidden><div class="intervals"></div><button type="button" class="icon-btn" data-add aria-label="Thêm khoảng giờ">{{ m.icon('plus') }}</button></div>
+<button class="btn outline">Lưu ngày ngoại lệ</button></form></section>
+
+<section class="panel"><h2>Quy tắc đặt lịch</h2><form method="post" class="form" action="{{ url_for('save_settings') }}">{{ m.csrf_field() }}
+{% for key, label, unit in [('slot_step','Các giờ bắt đầu cách nhau','phút'),('buffer_min','Nghỉ giữa hai lịch hẹn','phút'),('notice_hours','Đặt trước ít nhất','giờ'),('horizon_days','Cho đặt trước tối đa','ngày')] %}
+<label>{{ label }}<select name="{{ key }}">{% for c in choices[key] %}<option value="{{ c }}"{% if c == me[key] %} selected{% endif %}>{{ c }} {{ unit }}</option>{% endfor %}</select></label>{% endfor %}
+<button class="btn outline">Lưu quy tắc</button></form></section>
+</div></div>
+{% endblock %}

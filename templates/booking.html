@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Lịch hẹn của bạn{% endblock %}
+{% block main %}
+{% set ok = b.status == 'confirmed' %}
+<div class="sheet confirm">
+  <div class="center"><span class="badge {{ 'ok' if ok else 'off' }}">{{ m.icon('check' if ok else 'x') }}</span>
+  <h1>{{ 'Lịch hẹn đã được xác nhận' if ok else 'Lịch hẹn đã bị hủy' }}</h1>
+  {% if ok and upcoming %}<p class="muted">Hãy lưu lại đường dẫn trang này để xem, đổi hoặc hủy lịch khi cần.</p>{% endif %}
+  {% if not ok %}<p class="muted">Người hủy: {{ 'bác sĩ' if b.cancelled_by == 'doctor' else 'bệnh nhân' }}.{% if b.cancel_reason %} Lý do: {{ b.cancel_reason }}{% endif %}</p>{% endif %}</div>
+  <div class="summary">
+    <h2>{{ b.service_name }}</h2>
+    <div class="meta">{{ m.icon('user') }}{{ b.doctor_name }} · {{ b.specialty }}</div>
+    <div class="meta{{ '' if ok else ' struck' }}">{{ m.icon('calendar') }}<span>{{ b.start[11:] }} – {{ b.end[11:] }}, {{ b.start|vndate }}</span></div>
+    {% if b.location %}<div class="meta">{{ m.icon('pin') }}{{ b.location }}{% if b.clinic and b.clinic != b.location %}, {{ b.clinic }}{% endif %}</div>{% endif %}
+    <div class="meta">{{ m.icon('globe') }}Giờ Việt Nam (GMT+7)</div>
+    <hr><div class="meta">Người khám: {{ b.patient_name }}</div>
+  </div>
+  {% if ok and upcoming %}
+  <div class="row center-row"><a class="btn primary" href="{{ url_for('booking_ics', token=b.token) }}">Thêm vào lịch</a>
+  <a class="btn outline" href="{{ url_for('book', slug=b.slug, service_id=b.service_id, **{'doi-lich': b.token}) }}">Đổi lịch</a></div>
+  <details class="cancel"><summary>Hủy lịch hẹn</summary>
+    <form method="post" class="form" action="{{ url_for('patient_cancel', token=b.token) }}">{{ m.csrf_field() }}
+    <label>Lý do hủy (không bắt buộc)<textarea name="reason" rows="2" maxlength="500"></textarea></label><button class="btn danger">Xác nhận hủy</button></form></details>
+  {% else %}<div class="row center-row"><a class="btn primary" href="{{ url_for('doctor_page', slug=b.slug) }}">Đặt lịch mới</a></div>{% endif %}
+</div>
+{% endblock %}

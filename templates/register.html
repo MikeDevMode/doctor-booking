@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Đăng ký bác sĩ{% endblock %}
+{% block main %}<div class="sheet narrow"><h1>Đăng ký tài khoản bác sĩ</h1>{{ m.error_box(errors) }}
+<form method="post" class="form">{{ m.csrf_field() }}
+<label>Họ tên hiển thị<input name="name" required maxlength="200" placeholder="BS. Nguyễn Văn A" value="{{ request.form.name }}"></label>
+<label>Chuyên khoa<select name="specialty" required><option value="">Chọn chuyên khoa</option>{% for s in SPECIALTIES %}<option{% if s == request.form.specialty %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Phòng khám<input name="clinic" maxlength="200" value="{{ request.form.clinic }}"></label>
+<label>Email<input type="email" name="email" required autocomplete="username" value="{{ request.form.email }}"></label>
+<label>Mật khẩu (ít nhất 8 ký tự)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+<button class="btn primary">Tạo tài khoản</button></form>
+<p class="muted">Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a></p></div>{% endblock %}

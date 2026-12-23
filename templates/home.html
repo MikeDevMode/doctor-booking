@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Đặt lịch khám bác sĩ{% endblock %}
+{% block main %}
+<section class="hero"><h1>Đặt lịch khám dễ dàng</h1><p>Chọn bác sĩ, chọn giờ còn trống và nhận xác nhận ngay. Không cần tạo tài khoản.</p>
+<form class="search" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Tên bác sĩ, chuyên khoa hoặc phòng khám" aria-label="Tìm bác sĩ">
+  <select name="chuyen-khoa" aria-label="Chuyên khoa"><option value="">Mọi chuyên khoa</option>{% for s in specialties %}<option{% if s == specialty %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn primary">Tìm</button>
+</form></section>
+<div class="cards">
+{% for d in doctors %}
+<a class="card doctor-card" href="{{ url_for('doctor_page', slug=d.slug) }}">
+  {{ m.avatar(d.name, 'big') }}<h2>{{ d.name }}</h2><span class="tag">{{ d.specialty }}</span>
+  <p>{{ d.bio }}</p>{% if d.clinic %}<div class="meta">{{ m.icon('pin') }}{{ d.clinic }}</div>{% endif %}
+  <span class="btn outline">Xem lịch trống</span></a>
+{% else %}<div class="empty">Không tìm thấy bác sĩ phù hợp.{% if q or specialty %} <a href="{{ url_for('home') }}">Xem tất cả</a>{% endif %}</div>{% endfor %}
+</div>
+{% endblock %}

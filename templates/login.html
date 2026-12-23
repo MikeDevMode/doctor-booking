@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Bác sĩ đăng nhập{% endblock %}
+{% block main %}<div class="sheet narrow"><h1>Bác sĩ đăng nhập</h1>{{ m.error_box(errors) }}
+<form method="post" class="form">{{ m.csrf_field() }}
+<label>Email<input type="email" name="email" required autocomplete="username" value="{{ request.form.email }}"></label>
+<label>Mật khẩu<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn primary">Đăng nhập</button></form>
+<p class="muted">Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký</a></p></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'admin.html' %}
+{% block title %}Hồ sơ{% endblock %}{% block heading %}Hồ sơ{% endblock %}
+{% block main %}<div class="panel small"><form method="post" class="form">{{ m.csrf_field() }}
+<label>Họ tên hiển thị<input name="name" required maxlength="200" value="{{ me.name }}"></label>
+<label>Chuyên khoa<select name="specialty">{% for s in SPECIALTIES %}<option{% if s == me.specialty %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Phòng khám<input name="clinic" maxlength="200" value="{{ me.clinic }}"></label>
+<label>Giới thiệu<textarea name="bio" rows="4" maxlength="1000">{{ me.bio }}</textarea></label>
+<button class="btn primary">Lưu hồ sơ</button></form></div>{% endblock %}

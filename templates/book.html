@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ service.name }} – {{ doctor.name }}{% endblock %}
+{% block main %}
+<div class="sheet booking" id="booking" data-today="{{ today }}" data-last="{{ last_day }}" data-start="{{ keep_start }}" data-duration="{{ duration }}"
+     data-api="{{ url_for('api_slots', service_id=service.id) }}" data-token="{{ old.token if old else '' }}">
+  <aside class="info">
+    <a class="round" id="back" aria-label="Quay lại" href="{{ url_for('booking_detail', token=old.token) if old else url_for('doctor_page', slug=doctor.slug) }}">{{ m.icon('back') }}</a>
+    {{ m.avatar(doctor.name) }}<p class="muted strong">{{ doctor.name }}</p><h1>{{ service.name }}</h1>
+    <div class="meta">{{ m.icon('clock') }}{{ duration }} phút</div>
+    {% if service.location %}<div class="meta">{{ m.icon('pin') }}{{ service.location }}</div>{% endif %}
+    {% if old %}<div class="meta struck">{{ m.icon('calendar') }}<span>{{ old.start[11:] }}, {{ old.start|vndate }}</span></div>{% endif %}
+    <div class="meta picked" id="picked" hidden>{{ m.icon('calendar') }}<span></span></div>
+    <div class="meta">{{ m.icon('globe') }}Giờ Việt Nam (GMT+7)</div>
+    {% if service.description %}<p>{{ service.description }}</p>{% endif %}
+  </aside>
+
+  <section class="pick" id="step-pick">
+    <h2>{{ 'Chọn giờ mới' if old else 'Chọn ngày và giờ' }}</h2>
+    {{ m.error_box(errors) if not keep_start }}
+    <div class="pick-cols">
+      <div class="cal">
+        <div class="cal-head"><button type="button" class="icon-btn" id="prev" aria-label="Tháng trước">{{ m.icon('left') }}</button>
+        <b id="month" aria-live="polite"></b><button type="button" class="icon-btn" id="next" aria-label="Tháng sau">{{ m.icon('right') }}</button></div>
+        <div class="cal-grid names">{% for d in ['T2','T3','T4','T5','T6','T7','CN'] %}<span>{{ d }}</span>{% endfor %}</div>
+        <div class="cal-grid" id="days"></div>
+        <p class="muted" id="note" role="status"></p>
+      </div>
+      <div class="times" id="times" hidden><h3></h3><div class="time-list"></div></div>
+    </div>
+  </section>
+
+  <section class="pick" id="step-form" hidden>
+    <h2>{{ 'Xác nhận đổi lịch' if old else 'Thông tin người khám' }}</h2>
+    {{ m.error_box(errors) if keep_start }}
+    <form method="post" class="form">{{ m.csrf_field() }}
+      <input type="hidden" name="start" id="start" value="{{ keep_start }}">
+      {% if old %}<input type="hidden" name="doi-lich" value="{{ old.token }}">
+      <p>Lịch hẹn của <b>{{ old.patient_name }}</b> sẽ chuyển sang giờ mới. Giờ cũ sẽ được trả lại cho người khác đặt.</p>
+      {% else %}
+      <label>Họ và tên *<input name="name" required maxlength="200" autocomplete="name" value="{{ request.form.name }}"></label>
+      <label>Email *<input name="email" type="email" required maxlength="200" autocomplete="email" value="{{ request.form.email }}"></label>
+      <label>Số điện thoại *<input name="phone" type="tel" required maxlength="20" autocomplete="tel" value="{{ request.form.phone }}"></label>
+      <label>Lý do khám hoặc triệu chứng<textarea name="reason" rows="4" maxlength="1000">{{ request.form.reason }}</textarea></label>
+      {% endif %}
+      <button class="btn primary">{{ 'Đổi lịch hẹn' if old else 'Đặt lịch hẹn' }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='booking.js') }}"></script>{% endblock %}

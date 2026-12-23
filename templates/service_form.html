@@ -1,0 +1,10 @@
+{% extends 'admin.html' %}
+{% block title %}Dịch vụ khám{% endblock %}{% block heading %}{{ 'Sửa dịch vụ' if service else 'Thêm dịch vụ' }}{% endblock %}
+{% block main %}<div class="panel small">{{ m.error_box(errors) }}
+<form method="post" class="form">{{ m.csrf_field() }}
+<label>Tên dịch vụ<input name="name" required maxlength="200" value="{{ v.name }}"></label>
+<label>Thời lượng<select name="duration">{% for d in DURATIONS %}<option value="{{ d }}"{% if d|string == v.duration|string %} selected{% endif %}>{{ d }} phút</option>{% endfor %}</select></label>
+<label>Địa điểm<input name="location" maxlength="200" placeholder="Phòng 201, gọi video…" value="{{ v.location }}"></label>
+<label>Mô tả hoặc hướng dẫn<textarea name="description" rows="3" maxlength="1000">{{ v.description }}</textarea></label>
+<fieldset><legend>Màu</legend><div class="swatches">{% for c in COLORS %}<input type="radio" name="color" value="{{ c }}" style="--c:{{ c }}" aria-label="Màu {{ loop.index }}"{% if c == v.color %} checked{% endif %}>{% endfor %}</div></fieldset>
+<div class="row"><button class="btn primary">Lưu</button><a class="btn outline" href="{{ url_for('services') }}">Bỏ qua</a></div></form></div>{% endblock %}
